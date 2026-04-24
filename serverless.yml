@@ -1,0 +1,42 @@
+# serverless.yml
+
+# Service name
+service: cotalker-serverless-template
+# Config
+org: cotalker
+app: cotalker-serverless-template
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  httpApi:
+    cors:
+      allowedOrigins:
+        - "*"
+      allowedHeaders:
+        - "*"
+      allowedMethods:
+        - GET
+        - POST
+        - OPTIONS
+  timeout: 60
+  stage: dev
+  environment:
+    AWS_NODEJS_CONNECTION_REUSE_ENABLED: "1"
+    NODE_OPTIONS: "--enable-source-maps --stack-trace-limit=1000"
+package:
+  individually: false
+  excludeDevDependencies: true
+
+custom:
+  prune:
+    automatic: true
+    includeLayers: true
+    number: 0
+
+functions: ${file(./serverless/functions.yml)}
+
+plugins:
+  - serverless-offline
+  - serverless-prune-plugin

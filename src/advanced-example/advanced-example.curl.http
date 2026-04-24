@@ -1,0 +1,14 @@
+curl --location 'http://localhost:3000/advanced-example?category=tech' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "name": "Homero Simpson",
+    "email": "homero.simpson@cotalker.com",
+    "age": 39,
+    "tags": ["inspector-de-seguridad-nuclear", "sector-7G"],
+    "address": {
+        "street": "Avenida Siempreviva 742",
+        "city": "Springfield"
+    },
+    "score": 100,
+    "birthdate": "1986-05-12"
+}'

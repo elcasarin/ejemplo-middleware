@@ -1,0 +1,9 @@
+basic:
+    handler: src/basic-example/index.main
+    events:
+        - httpApi: POST /basic-example
+
+advanced:
+    handler: src/advanced-example/index.main
+    events:
+        - httpApi: POST /advanced-example

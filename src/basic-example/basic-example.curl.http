@@ -1,0 +1,7 @@
+curl --location 'http://localhost:3000/basic-example' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "name": "Homero Simpson",
+    "email": "homero.simpson@cotalker.com",
+    "year": 1986
+}'

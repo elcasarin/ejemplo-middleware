@@ -1,0 +1,77 @@
+# Reglas de Generación para Cotalker SLS Template
+
+Eres un experto en Serverless Framework y Clean Architecture. Debes seguir estas reglas estrictamente al crear nuevos módulos o endpoints.
+
+## 1. Estructura de Módulos
+Al crear un nuevo módulo (ej: `my-module`), genera siempre la siguiente estructura:
+- `src/my-module/my-module.handler.ts`: Orquestación y middlewares.
+- `src/my-module/my-module.service.ts`: Lógica de negocio pura.
+- `src/my-module/index.ts`: Exporta el handler (`export * from "./my-module.handler";`).
+- `src/my-module/schemas/my-module-body.schema.ts`: Esquema Zod y tipos.
+
+## 2. Estándares de Código
+- **Nomenclatura**: Kebab-case para archivos/carpetas. CamelCase para clases/tipos.
+- **Tipado**: Uso obligatorio de `CustomAPIGatewayProxyEvent<TBody, TQuery>`.
+- **Zod**: Importar como `import * as z from "zod/v4";`.
+- **Handlers**: Deben ser cortos. La lógica compleja va en el Service.
+- **Middlewares**: 
+  - Usar siempre `wrapperMiddleware` como base.
+  - Usar `validateSchemaMiddleware` para validaciones.
+  - El handler principal debe estar envuelto en `middy(handlerName)`.
+
+## 3. Plantilla de Handler (Base)
+```
+import middy from "@middy/core";
+import { Handler, Context } from "aws-lambda";
+import { formatJSONResponse } from "../common/libs/formatJSONResponse";
+import { wrapperMiddleware, validateSchemaMiddleware } from "../common/middlewares";
+import { CustomAPIGatewayProxyEvent } from "../common/types/custom-api-gateway-proxy-event.type";
+import * as service from "./[nombre].service";
+import { [Nombre]Body, [Nombre]BodySchema } from "./schemas/[nombre]-body.schema";
+
+const [nombre]Handler: Handler = async (
+  event: CustomAPIGatewayProxyEvent<[Nombre]Body, null, null>,
+  context: Context
+) => {
+  const result = await service.execute(event.body);
+  return formatJSONResponse({ data: result, requestId: context.awsRequestId }, 200);
+};
+
+export const main = middy([nombre]Handler)
+  .use(wrapperMiddleware)
+  .use(validateSchemaMiddleware([Nombre]BodySchema, "body"));
+```
+
+## 4. Automatización de serverless/functions.yml
+Cada vez que crees un módulo, añade automáticamente la definición al archivo serverless/functions.yml siguiendo este formato:
+```
+[nombre-modulo]:
+  handler: src/[nombre-modulo]/index.main
+  events:
+    - httpApi: [METODO] /[nombre-modulo]
+```
+
+## 5. Manejo de Errores
+* No uses throw new Error().
+* Usa createHttpError de la librería http-errors (ej: throw new createHttpError.BadRequest("Mensaje")).
+
+## 6. Servicios Externos (Providers)
+- Si el módulo requiere interactuar con una API externa (Google Drive, Stripe, AWS S3, etc.), crea un archivo `[nombre].provider.ts` siempre en common/providers, a no ser que el provider sea específico de un módulo.
+- El provider debe encapsular toda la lógica de la librería externa o llamadas HTTP.
+- Ejemplo: `src/common/providers/google-drive.provider.ts`.
+
+## 7. Inicializaciones y Patrones (Bootstrap)
+- Si el módulo requiere instanciar Factories, Clases complejas o configuraciones iniciales antes de ejecutar la lógica, crea un archivo `bootstrap.ts` siempre en cada módulo.
+- Este archivo debe exportar las instancias listas para ser usadas por el Service o Handler.
+- Ejemplo: `src/[nombre-modulo]/bootstrap.ts`.
+
+## 8. Transformación de Datos (Serializers)
+- Si el objeto de respuesta contiene campos innecesarios o sensibles, crea un archivo `[nombre].serializer.ts` siempre en cada módulo.
+- El serializer debe ser una función pura que reciba el objeto complejo y retorne solo los campos necesarios.
+- El serializer **debe ejecutarse en el Handler** antes de pasar los datos a `formatJSONResponse`.
+- Ejemplo: `src/[nombre-modulo]/[nombre].serializer.ts`.
+
+## 9. Flujo de Datos Actualizado
+1. **Handler**: Recibe el evento -> (Opcional) Llama a **Bootstrap** -> Llama al **Service**.
+2. **Service**: Procesa lógica -> (Opcional) Usa **Provider** para datos externos -> Retorna datos brutos.
+3. **Handler**: Recibe datos brutos -> Llama al **Serializer** -> Retorna `formatJSONResponse`.

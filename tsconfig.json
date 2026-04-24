@@ -1,0 +1,24 @@
+{
+	"compilerOptions": {
+		"allowSyntheticDefaultImports": true,
+		"emitDecoratorMetadata": true,
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+		"experimentalDecorators": true,
+		"lib": ["esnext"],
+		"module": "commonjs",
+		"moduleResolution": "node",
+		"outDir": "dist",
+		"sourceMap": true,
+		"target": "esnext",
+		"strict": true,
+		"skipLibCheck": true
+	},
+	"include": ["src/**/*", "declarations.d.ts"],
+	"exclude": [
+		"./node_modules/**/*",
+		".serverless/**/*",
+		".webpack/**/*",
+		".vscode/**/*"
+	]
+}

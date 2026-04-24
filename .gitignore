@@ -1,0 +1,20 @@
+# package directories
+node_modules
+jspm_packages
+
+# Serverless directories
+.serverless
+
+# esbuild directories
+.esbuild
+.build
+
+#cotalker
+cotalker.*.json
+*.html
+src/views/*.ts
+.env
+
+# others
+.vscode
+dist

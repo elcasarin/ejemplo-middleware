@@ -1,0 +1,64 @@
+{
+	"name": "cotalker-sls-template",
+	"version": "2.0.0",
+	"description": "Cotalker serverless template",
+	"main": "serverless.yml",
+	"scripts": {
+		"deploy": "npx serverless deploy",
+		"deploy:prd": "npx serverless deploy --stage prd",
+		"deploy:stg": "npx serverless deploy --stage stg",
+		"deploy:dev": "npx serverless deploy --stage dev",
+		"offline": "npx serverless offline --noPrependStageInUrl",
+		"offline:local": "npm run offline -- --param='NODE_ENV=local'",
+		"info:prd": "npx sls info -s prd",
+		"info:stg": "npx sls info -s stg",
+		"info:dev": "npx sls info -s dev",
+		"lint": "eslint './src/**/*.ts'",
+		"lint:fix": "npm run lint -- --fix",
+		"format": "prettier --write './src/**/*.ts'",
+		"build": "tsc -p .",
+		"prepare": "husky"
+	},
+	"engines": {
+		"node": ">=22.11.0"
+	},
+	"dependencies": {
+		"@middy/core": "^5.5.1",
+		"@middy/http-error-handler": "^5.5.1",
+		"@middy/http-event-normalizer": "^6.3.2",
+		"@middy/http-header-normalizer": "^5.5.1",
+		"@middy/http-json-body-parser": "^5.5.1",
+		"@middy/http-security-headers": "^5.5.1",
+		"axios": "^1.10.0",
+		"cotalker-sdk": "^2.4.10",
+		"http-errors": "^2.0.0",
+		"rate-limiter-flexible": "^7.1.1",
+		"zod": "^3.25.69"
+	},
+	"devDependencies": {
+		"@eslint/js": "^9.30.1",
+		"@types/aws-lambda": "^8.10.150",
+		"@types/http-errors": "^2.0.5",
+		"@types/node": "^18.19.112",
+		"eslint": "^9.30.1",
+		"eslint-config-prettier": "^10.1.5",
+		"husky": "^9.1.7",
+		"prettier": "^3.6.2",
+		"serverless": "^4.17.1",
+		"serverless-offline": "^14.4.0",
+		"serverless-prune-plugin": "^2.1.0",
+		"typescript": "^5.8.3",
+		"typescript-eslint": "^8.36.0"
+	},
+	"author": {
+		"name": "Esteban Tejeda",
+		"url": "https://github.com/etejedaw"
+	},
+	"contributors": [
+		{
+			"name": "Serverlessardo",
+			"url": "https://github.com/Yiakman"
+		}
+	],
+	"license": "MIT"
+}
